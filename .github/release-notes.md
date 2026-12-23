@@ -6,4 +6,4 @@ Minecraft 26.4 uses Vulkan by default, which Create's fast renderer does not sup
 - `-server.jar`: smaller build for dedicated servers
 - `-sources.jar`: source code, not needed to play
 
-Please report problems with this port here, not to ZurrTum.
+Please do not report problems with this port to ZurrTum.
