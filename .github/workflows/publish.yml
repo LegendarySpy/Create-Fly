@@ -1,0 +1,49 @@
+name: Publish
+
+# Only runs when started by hand. The version comes from gradle.properties.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read version
+        id: version
+        run: |
+          prop() { sed -nE "s/^$1 *= *([^ ]+) *$/\1/p" gradle.properties; }
+          mc=$(prop minecraft_version) mod=$(prop mod_version) build=$(prop mod_id)
+          tag="v$mod-$mc-$build"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::$tag is already released. Raise mod_id in gradle.properties first."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=Create $mod build-$build for $mc" >> "$GITHUB_OUTPUT"
+          echo "jars=build/libs/create-fly-$mc-$mod-$build" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: sh ./gradlew build
+
+      - name: Create release
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          TITLE: ${{ steps.version.outputs.title }}
+          JARS: ${{ steps.version.outputs.jars }}
+        run: |
+          gh release create "$TAG" "$JARS.jar" "$JARS-server.jar" "$JARS-sources.jar" \
+            --target "$GITHUB_SHA" --title "$TITLE" --notes-file .github/release-notes.md
