@@ -2,8 +2,6 @@ Unofficial port of [Create Fly](https://github.com/ZurrTum/Create-Fly) by ZurrTu
 
 Minecraft 26.4 uses Vulkan by default, which Create's fast renderer does not support. For the best performance, set Graphics API to OpenGL in Video Settings.
 
-- `create-fly-*.jar`: the mod, for players
-- `-server.jar`: smaller build for dedicated servers
-- `-sources.jar`: source code, not needed to play
+The same jar works for players and dedicated servers.
 
 Please do not report problems with this port to ZurrTum.

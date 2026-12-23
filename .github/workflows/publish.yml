@@ -28,7 +28,7 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "title=Create $mod build-$build for $mc" >> "$GITHUB_OUTPUT"
-          echo "jars=build/libs/create-fly-$mc-$mod-$build" >> "$GITHUB_OUTPUT"
+          echo "jar=build/libs/create-fly-$mc-$mod-$build.jar" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v6
         with:
@@ -44,7 +44,7 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
           TITLE: ${{ steps.version.outputs.title }}
-          JARS: ${{ steps.version.outputs.jars }}
+          JAR: ${{ steps.version.outputs.jar }}
         run: |
-          gh release create "$TAG" "$JARS.jar" "$JARS-server.jar" "$JARS-sources.jar" \
+          gh release create "$TAG" "$JAR" \
             --target "$GITHUB_SHA" --title "$TITLE" --notes-file .github/release-notes.md
